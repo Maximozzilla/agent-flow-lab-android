@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NoPop Agent Flow Lab</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:Roboto,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#0d2138,#123154 60%,#0a1a2e);color:#eaf2fb;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#app{height:100%;max-width:560px;margin:0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.hidden{display:none!important}.badge{background:#f2d79b;color:#123154;font-weight:800;letter-spacing:.14em;font-size:11px;padding:5px 12px;border-radius:999px}
+h1{margin:10px 0 0;text-align:center;font-size:38px}.tag{text-align:center;color:#ffd166;font-weight:700;margin:4px 0}.sub{text-align:center;color:#b9cee4;margin:0 0 12px;font-size:14px;line-height:1.5}
+#scroll{overflow-y:auto;flex:1}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd}
+.simNote{background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-bottom:12px}
+button{font-family:inherit}.big{width:100%;padding:15px;font-size:18px;font-weight:800;border:0;border-radius:16px;background:#e86a4a;color:#fff;box-shadow:0 5px 0 #b34a24;min-height:54px}
+.ghost{width:100%;padding:12px;font-size:15px;font-weight:700;border-radius:14px;border:2px solid #3d6390;background:transparent;color:#dbeafe;margin-top:9px;min-height:48px}
+.tpl{width:100%;text-align:left;padding:13px;border-radius:14px;border:2px solid #3d6390;background:rgba(255,255,255,.06);color:#eaf2fb;margin-bottom:9px;min-height:52px}
+.tpl b{font-size:16px}.tpl span{display:block;font-size:13px;color:#b9cee4;margin-top:2px;line-height:1.4}
+#topbar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#hud{margin-left:auto;background:rgba(0,0,0,.4);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;opacity:.92}
+.tbtn{min-width:48px;min-height:48px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700;padding:0 10px}
+.node{display:flex;align-items:center;gap:9px;background:#fff;color:#123154;border-radius:15px;padding:11px 12px;cursor:pointer;border:3px solid transparent}
+.node.sel{border-color:#ffd166}.node.running{border-color:#34d399;background:#ecfdf5}
+.node .ic{font-size:22px}.node .tt{flex:1;min-width:0}.node .tt b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .tt span{font-size:12px;color:#5b7a99;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.node .mv{display:flex;flex-direction:column;gap:3px}.node .mv button{width:40px;height:26px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;font-size:13px}
+.arrow{text-align:center;color:#93c5fd;font-size:17px;line-height:1.25}
+.addRow{display:flex;flex-wrap:wrap;gap:7px}.addRow button{flex:1 1 30%;min-height:48px;border-radius:12px;border:2px dashed #3d6390;background:transparent;color:#dbeafe;font-weight:700;font-size:13.5px;padding:6px 2px}
+label.fl{display:block;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;margin:10px 0 5px}
+input[type=text],textarea,select{width:100%;padding:12px;border-radius:12px;border:2px solid #3d6390;background:#0d2138;color:#fff;font-size:15px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}textarea.mono{font-family:monospace;font-size:12px;min-height:130px}
+#log div{background:rgba(255,255,255,.07);border-left:4px solid #34d399;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13.5px;line-height:1.5;word-break:break-word}
+#log b{color:#93c5fd}
+#msg{min-height:22px;text-align:center;font-size:13.5px;color:#ffe9b8;font-weight:600}
+.rowBtns{display:flex;gap:7px}.rowBtns button{flex:1}
+</style></head><body><div id="app">
+<div id="topbar"><button class="tbtn" id="homeBtn">⌂ Lab</button>
+ <button class="tbtn" id="soundBtn">🔊</button>
+ <div id="hud">Offline simulation</div></div>
+<div id="scroll">
+ <div id="home">
+  <div style="text-align:center"><span class="badge">NOPOP · AD-FREE GAMES AND APPS</span></div>
+  <h1>🧪 Agent Flow Lab</h1><p class="tag">No ads. No popups. Just play.</p>
+  <p class="sub">Learn how AI-agent workflows are put together:<br>chain steps, run them, export the design as JSON.</p>
+  <div class="simNote"><b>Honest label:</b> this is an <b>offline simulation</b> for learning.
+   Steps use simple on-device text rules — there is <b>no real AI model, no account and no API key</b>,
+   and nothing leaves your phone. Exported JSON describes your flow so you can rebuild it in a real tool later.</div>
+  <div class="card"><h2>Start from a template</h2><div id="templates"></div></div>
+  <button class="big" id="blankBtn">＋ &nbsp;Build my own flow</button>
+  <button class="ghost" id="resumeBtn">↩ &nbsp;Resume saved flow</button>
+  <div class="card" style="margin-top:12px"><h2>What you'll practise</h2>
+   <p style="margin:0;font-size:14.5px;line-height:1.6">Inputs and outputs · summarising · keyword extraction ·
+   decisions (if-this-then-that) · text transforms · simulated tool calls · validating a flow before you run it.</p></div>
+ </div>
+
+ <div id="builder" class="hidden">
+  <div class="card"><h2>Your flow</h2>
+   <label class="fl" for="flowName">Flow name</label>
+   <input type="text" id="flowName" maxlength="60">
+   <div id="nodes" style="margin-top:12px"></div>
+   <label class="fl">Add a step</label>
+   <div class="addRow" id="addRow"></div>
+  </div>
+  <div class="card" id="editorCard"><h2>Selected step</h2>
+   <label class="fl" for="nodeLabel">Label</label>
+   <input type="text" id="nodeLabel" maxlength="60">
+   <label class="fl" for="nodeType">Step type</label>
+   <select id="nodeType"></select>
+   <label class="fl" for="nodeConfig" id="configLabel">Setting</label>
+   <input type="text" id="nodeConfig" maxlength="80">
+   <p id="configHint" style="font-size:13px;color:#b9cee4;line-height:1.5;margin:7px 0 0"></p>
+   <div class="rowBtns" style="margin-top:12px">
+     <button class="tbtn" id="dupBtn">⧉ Duplicate</button>
+     <button class="tbtn" id="delBtn" style="background:#7f1d1d">🗑 Delete step</button>
+   </div>
+  </div>
+  <div class="card"><h2>Run the simulation</h2>
+   <label class="fl" for="inputText">Sample input text</label>
+   <textarea id="inputText"></textarea>
+   <button class="big" id="runBtn" style="margin-top:12px">▶ &nbsp;Run simulation</button>
+   <div id="msg" style="margin-top:8px"></div>
+   <div id="log" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h2>Export / import JSON</h2>
+   <textarea id="jsonBox" class="mono" spellcheck="false" placeholder="Your flow JSON appears here…"></textarea>
+   <div class="rowBtns" style="margin-top:10px">
+     <button class="tbtn" id="exportBtn">⬆ Export</button>
+     <button class="tbtn" id="copyBtn">⧉ Copy</button>
+     <button class="tbtn" id="downloadBtn">⬇ Download</button>
+   </div>
+   <button class="ghost" id="importBtn">⬇ Import JSON from the box above</button>
+  </div>
+ </div>
+</div>
+</div>
+<script>
+"use strict";
+/* ---------- core (pure, testable) — offline simulation, no AI model ---------- */
+var STEP_TYPES={
+ input:{icon:"📥",name:"Input",hint:"Where sample text enters the flow. Setting: not used."},
+ summarise:{icon:"✂️",name:"Summarise (simulated)",hint:"Simulated summary: keeps the first sentence and reports length. A real agent would call a language model here."},
+ keywords:{icon:"🔑",name:"Keywords",hint:"Extracts the most frequent meaningful words. Setting: how many keywords (1–10)."},
+ decide:{icon:"🔀",name:"Decide",hint:"Checks whether the text contains your setting word, then tags the result YES or NO."},
+ transform:{icon:"🔤",name:"Transform",hint:"Setting: uppercase, lowercase, title, or reverse."},
+ tool:{icon:"🛠️",name:"Tool call (simulated)",hint:"Simulated tool: reports word count and reading time. A real agent might call a search, calendar or database tool here."},
+ output:{icon:"📤",name:"Output",hint:"Final result of the flow. Setting: a prefix added to the result."}
+};
+var _uid=1;
+function makeStep(type,label,config){return {id:"s"+(_uid++)+"_"+Math.random().toString(36).slice(2,7),
+  type:type,label:label||STEP_TYPES[type].name,config:config||""};}
+function templateFlows(){
+  return [
+   {name:"Inbox helper (simulation)",input:"Team, the supplier invoice is overdue and the client is asking for an update today. Please review the payment schedule and reply before noon.",
+    steps:[makeStep("input","Read the email"),makeStep("summarise","Summarise it"),
+      makeStep("decide","Is it urgent?","urgent"),makeStep("keywords","Tag keywords","4"),
+      makeStep("output","Draft reply starter","Reply draft: ")]},
+   {name:"Meeting notes tidy-up (simulation)",input:"We agreed to launch the pilot next Monday. Sara owns the training plan. Budget approval is still pending and the vendor demo moved to Thursday.",
+    steps:[makeStep("input","Paste notes"),makeStep("summarise","Short version"),
+      makeStep("keywords","Key topics","5"),makeStep("tool","Reading-time check"),
+      makeStep("output","Share summary","Summary: ")]},
+   {name:"Support triage (simulation)",input:"My password reset link expired again and I cannot sign in to finish my order.",
+    steps:[makeStep("input","Customer message"),makeStep("decide","Password issue?","password"),
+      makeStep("transform","Normalise case","lowercase"),makeStep("output","Route ticket","Ticket: ")]}
+  ];
+}
+function blankFlow(){
+  return {name:"My first flow",input:"Type or paste some sample text here, then run the simulation.",
+    steps:[makeStep("input","Input"),makeStep("summarise","Summarise (simulated)"),makeStep("output","Output")]};
+}
+function validateFlow(flow){
+  var errors=[],warnings=[];
+  if(!flow||!Array.isArray(flow.steps)||!flow.steps.length)errors.push("Flow has no steps.");
+  else{
+    var ids={};
+    flow.steps.forEach(function(s,i){
+      if(!STEP_TYPES[s.type])errors.push("Step "+(i+1)+" has unknown type '"+s.type+"'.");
+      if(ids[s.id])errors.push("Duplicate step id '"+s.id+"'.");ids[s.id]=1;
+      if(!s.label||!String(s.label).trim())warnings.push("Step "+(i+1)+" has no label.");
+    });
+    if(flow.steps[0].type!=="input")warnings.push("First step is not an Input — real flows usually start with one.");
+    if(flow.steps[flow.steps.length-1].type!=="output")warnings.push("Last step is not an Output — add one so the result is clear.");
+    if(flow.steps.filter(function(s){return s.type==="input";}).length>1)warnings.push("More than one Input step; later inputs reuse the same text.");
+  }
+  return {ok:errors.length===0,errors:errors,warnings:warnings};
+}
+var STOP={the:1,a:1,an:1,and:1,or:1,to:1,of:1,in:1,is:1,it:1,for:1,on:1,with:1,as:1,at:1,by:1,this:1,that:1,be:1,are:1,was:1,i:1,we:1,you:1,my:1,our:1,please:1};
+function words(text){return String(text||"").toLowerCase().match(/[a-z0-9']+/g)||[];}
+function runStep(step,text,inputText){
+  var t=String(text||"");
+  switch(step.type){
+    case "input":return String(inputText||"");
+    case "summarise":{
+      var first=(t.match(/^[^.!?]+[.!?]?/)||[""])[0].trim();
+      return "[simulated summary] "+first+" ("+words(t).length+" words in, "+words(first).length+" kept)";
+    }
+    case "keywords":{
+      var n=Math.max(1,Math.min(10,parseInt(step.config,10)||5)),freq={};
+      words(t).forEach(function(w){if(!STOP[w]&&w.length>2)freq[w]=(freq[w]||0)+1;});
+      var top=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]||a.localeCompare(b);}).slice(0,n);
+      return "[keywords] "+(top.join(", ")||"(none found)")+" — based on: "+t;
+    }
+    case "decide":{
+      var needle=String(step.config||"").trim().toLowerCase();
+      var hit=needle&&t.toLowerCase().indexOf(needle)>=0;
+      return "[decision: "+(hit?"YES":"NO")+(needle?" — looked for '"+needle+"'":" — no word set")+"] "+t;
+    }
+    case "transform":{
+      var mode=String(step.config||"").trim().toLowerCase();
+      if(mode==="uppercase")return t.toUpperCase();
+      if(mode==="lowercase")return t.toLowerCase();
+      if(mode==="title")return t.replace(/\b\w/g,function(ch){return ch.toUpperCase();});
+      if(mode==="reverse")return t.split(/\s+/).reverse().join(" ");
+      return t;
+    }
+    case "tool":{
+      var wc=words(t).length;
+      return "[simulated tool] "+wc+" words · about "+Math.max(1,Math.round(wc/200*60))+"s reading time — "+t;
+    }
+    case "output":return String(step.config||"")+t;
+    default:return t;
+  }
+}
+function runFlow(flow,inputText){
+  var v=validateFlow(flow);
+  if(!v.ok)return {ok:false,errors:v.errors,warnings:v.warnings,log:[],output:""};
+  var text="",log=[];
+  flow.steps.forEach(function(s){
+    text=runStep(s,text,inputText);
+    log.push({id:s.id,type:s.type,label:s.label,output:text});
+  });
+  return {ok:true,errors:[],warnings:v.warnings,log:log,output:text};
+}
+function exportJSON(flow){
+  return JSON.stringify({app:"NoPop Agent Flow Lab",version:1,simulation:true,
+    note:"Offline simulation design. No AI model, account or API key is included.",
+    name:flow.name,input:flow.input,
+    steps:flow.steps.map(function(s){return {id:s.id,type:s.type,label:s.label,config:s.config||""};})},null,2);
+}
+function importJSON(text){
+  var data=JSON.parse(text);
+  var steps=(data.steps||[]).map(function(s,i){
+    if(!STEP_TYPES[s.type])throw new Error("Unknown step type: "+s.type);
+    return {id:String(s.id||("imported_"+i)),type:s.type,
+      label:String(s.label||STEP_TYPES[s.type].name),config:String(s.config||"")};
+  });
+  var flow={name:String(data.name||"Imported flow"),input:String(data.input||""),steps:steps};
+  var v=validateFlow(flow);
+  if(!v.ok)throw new Error(v.errors.join(" "));
+  return flow;
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={STEP_TYPES:STEP_TYPES,makeStep:makeStep,
+ templateFlows:templateFlows,blankFlow:blankFlow,validateFlow:validateFlow,runFlow:runFlow,
+ runStep:runStep,exportJSON:exportJSON,importJSON:importJSON};}
+
+/* ---------- UI ---------- */
+if(typeof document!=="undefined"&&document.getElementById){
+var $=function(id){return document.getElementById(id);};
+var store={get:function(k,d){try{var v=localStorage.getItem("agentflow_"+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+           set:function(k,v){try{localStorage.setItem("agentflow_"+k,JSON.stringify(v));}catch(e){}}};
+var sound=store.get("sound",true),flow=null,selId=null,running=false;
+var AC=null;
+function beep(f){if(!sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ var o=AC.createOscillator(),gn=AC.createGain();o.frequency.value=f;gn.gain.value=.05;
+ o.connect(gn);gn.connect(AC.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.14);o.stop(AC.currentTime+.15);}catch(e){}}
+function msg(t){$("msg").textContent=t;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function show(id){["home","builder"].forEach(function(x){$(x).classList.toggle("hidden",x!==id);});
+  $("hud").textContent=id==="builder"?(flow?flow.steps.length+" steps":"")+" · simulation":"Offline simulation";}
+function save(){if(flow)store.set("save",flow);}
+function selStep(){return flow?flow.steps.filter(function(s){return s.id===selId;})[0]:null;}
+
+function renderHome(){
+  var box=$("templates");box.innerHTML="";
+  templateFlows().forEach(function(tpl){
+    var b=document.createElement("button");b.className="tpl";
+    b.innerHTML="<b>"+esc(tpl.name)+"</b><span>"+tpl.steps.map(function(s){
+      return STEP_TYPES[s.type].icon+" "+esc(s.label);}).join(" → ")+"</span>";
+    b.onclick=function(){openFlow(JSON.parse(JSON.stringify(tpl)));};
+    box.appendChild(b);
+  });
+  $("resumeBtn").style.display=store.get("save",null)?"":"none";
+  $("soundBtn").textContent=sound?"🔊":"🔇";
+}
+function openFlow(f){
+  flow=f;selId=flow.steps.length?flow.steps[0].id:null;
+  $("flowName").value=flow.name;$("inputText").value=flow.input||"";
+  $("log").innerHTML="";$("jsonBox").value="";msg("");
+  renderNodes();renderEditor();show("builder");save();beep(600);
+  $("scroll").scrollTop=0;
+}
+function renderNodes(runningId){
+  var box=$("nodes");box.innerHTML="";
+  flow.steps.forEach(function(s,i){
+    if(i>0){var ar=document.createElement("div");ar.className="arrow";ar.textContent="↓";box.appendChild(ar);}
+    var el=document.createElement("div");
+    el.className="node"+(s.id===selId?" sel":"")+(s.id===runningId?" running":"");
+    el.innerHTML='<div class="ic">'+STEP_TYPES[s.type].icon+'</div><div class="tt"><b>'+esc(s.label)+
+      '</b><span>'+esc(STEP_TYPES[s.type].name)+(s.config?" · "+esc(s.config):"")+"</span></div>";
+    var mv=document.createElement("div");mv.className="mv";
+    var up=document.createElement("button");up.textContent="↑";up.setAttribute("aria-label","Move up");
+    up.onclick=function(ev){ev.stopPropagation();move(i,-1);};
+    var dn=document.createElement("button");dn.textContent="↓";dn.setAttribute("aria-label","Move down");
+    dn.onclick=function(ev){ev.stopPropagation();move(i,1);};
+    mv.appendChild(up);mv.appendChild(dn);el.appendChild(mv);
+    el.onclick=function(){selId=s.id;renderNodes();renderEditor();beep(520);};
+    box.appendChild(el);
+  });
+  $("hud").textContent=flow.steps.length+" steps · simulation";
+}
+function move(i,dir){
+  var j=i+dir;if(j<0||j>=flow.steps.length)return;
+  var t=flow.steps[i];flow.steps[i]=flow.steps[j];flow.steps[j]=t;
+  renderNodes();save();beep(500);
+}
+function renderEditor(){
+  var s=selStep();$("editorCard").style.display=s?"":"none";if(!s)return;
+  $("nodeLabel").value=s.label;$("nodeType").value=s.type;$("nodeConfig").value=s.config||"";
+  $("configHint").textContent=STEP_TYPES[s.type].hint;
+}
+(function initTypes(){
+  var sel=$("nodeType"),add=$("addRow");
+  Object.keys(STEP_TYPES).forEach(function(type){
+    var o=document.createElement("option");o.value=type;
+    o.textContent=STEP_TYPES[type].icon+" "+STEP_TYPES[type].name;sel.appendChild(o);
+    var b=document.createElement("button");
+    b.textContent="＋ "+STEP_TYPES[type].icon+" "+STEP_TYPES[type].name.replace(/ \(simulated\)/,"");
+    b.onclick=function(){
+      var s=makeStep(type);flow.steps.push(s);selId=s.id;
+      renderNodes();renderEditor();save();beep(660);msg("Step added at the end — use ↑ ↓ to reorder.");
+    };
+    add.appendChild(b);
+  });
+})();
+$("flowName").addEventListener("input",function(){flow.name=this.value;save();});
+$("inputText").addEventListener("input",function(){flow.input=this.value;save();});
+$("nodeLabel").addEventListener("input",function(){var s=selStep();if(s){s.label=this.value;renderNodes();save();}});
+$("nodeConfig").addEventListener("input",function(){var s=selStep();if(s){s.config=this.value;renderNodes();save();}});
+$("nodeType").addEventListener("change",function(){var s=selStep();if(s){s.type=this.value;renderNodes();renderEditor();save();}});
+$("dupBtn").onclick=function(){var s=selStep();if(!s)return;
+  var copy=makeStep(s.type,s.label+" copy",s.config);
+  flow.steps.splice(flow.steps.indexOf(s)+1,0,copy);selId=copy.id;
+  renderNodes();renderEditor();save();beep(660);};
+$("delBtn").onclick=function(){var s=selStep();if(!s)return;
+  flow.steps.splice(flow.steps.indexOf(s),1);
+  selId=flow.steps.length?flow.steps[0].id:null;
+  renderNodes();renderEditor();save();beep(400);msg("Step deleted. Undo by re-adding it below.");};
+
+$("runBtn").onclick=function(){
+  if(running)return;
+  flow.name=$("flowName").value;flow.input=$("inputText").value;
+  var result=runFlow(flow,flow.input);
+  $("log").innerHTML="";
+  if(!result.ok){msg("⚠ "+result.errors.join(" "));beep(220);return;}
+  running=true;msg(result.warnings.length?"⚠ "+result.warnings.join(" "):"Running simulation…");
+  var i=0;
+  (function next(){
+    if(i>=result.log.length){running=false;renderNodes();
+      msg("✓ Simulation complete — offline, no AI model was called.");beep(1046);save();return;}
+    var entry=result.log[i];
+    renderNodes(entry.id);beep(560+i*60);
+    var d=document.createElement("div");
+    d.innerHTML="<b>"+(i+1)+". "+esc(entry.label)+"</b> ("+esc(STEP_TYPES[entry.type].name)+")<br>"+esc(entry.output);
+    $("log").appendChild(d);i++;setTimeout(next,550);
+  })();
+};
+$("exportBtn").onclick=function(){
+  flow.name=$("flowName").value;flow.input=$("inputText").value;
+  $("jsonBox").value=exportJSON(flow);msg("Exported. Copy it or download it below.");beep(700);};
+$("copyBtn").onclick=function(){
+  if(!$("jsonBox").value)$("exportBtn").onclick();
+  var done=function(){msg("JSON copied to clipboard.");};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText($("jsonBox").value).then(done,function(){fallback();});
+  else fallback();
+  function fallback(){$("jsonBox").select();try{document.execCommand("copy");done();}
+    catch(e){msg("Select the JSON text and copy it manually.");}}
+};
+$("downloadBtn").onclick=function(){
+  if(!$("jsonBox").value)$("exportBtn").onclick();
+  try{
+    var blob=new Blob([$("jsonBox").value],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download=(flow.name||"agent-flow").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".json";
+    a.click();msg("JSON download started.");
+  }catch(e){msg("Download not available here — use Copy instead.");}
+};
+$("importBtn").onclick=function(){
+  try{var f=importJSON($("jsonBox").value);openFlow(f);msg("Flow imported ✓");}
+  catch(e){msg("⚠ Could not import: "+e.message);beep(220);}
+};
+$("blankBtn").onclick=function(){openFlow(blankFlow());};
+$("resumeBtn").onclick=function(){var s=store.get("save",null);if(s)openFlow(s);};
+$("homeBtn").onclick=function(){save();renderHome();show("home");};
+$("soundBtn").onclick=function(){sound=!sound;store.set("sound",sound);renderHome();};
+renderHome();show("home");
+}
+</script></body></html>
